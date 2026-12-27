@@ -20,7 +20,7 @@ function haMuc() { if (MUC.v > 0) { MUC.v--; co(); try { localStorage.setItem('s
 
 /* ---------- thế giới ---------- */
 /** vẽ thử một điểm ảnh, cả bản soi nước, để ảnh và shader nằm sẵn trong card; lúc bay vào không bị khựng */
-function hamNong(w, c) { c.position.z = -8; c.updateMatrixWorld(); w.nuoc?.soi(may, c, 8, 8); may.setRenderTarget(null); may.setScissor(0, 0, 1, 1); may.setScissorTest(true); may.render(w.sc, c); may.setScissorTest(false); }
+function hamNong(w, c) { c.position.z = -8; c.updateMatrixWorld(); const K = []; w.sc.traverse(o => { if (o.frustumCulled) { K.push(o); o.frustumCulled = false; } }); w.nuoc?.soi(may, c, 8, 8); may.setRenderTarget(null); may.setScissor(0, 0, 1, 1); may.setScissorTest(true); may.render(w.sc, c); may.setScissorTest(false); for (const o of K) o.frustumCulled = true; }
 /** đợi lúc đang đứng yên ở ổ khoá; không đợi nếu đây chính là cửa người ta đang chờ */
 const ranh = async i => { while (i != S.i && S.tt != 'cho' && S.tt != 'cua' && xemW()) await new Promise(r => setTimeout(r, 200)); };
 async function dungTG(i) { if (TG[i]) return TG[i].hua; const o = TG[i] = {}; return o.hua = (async () => { await Promise.all(DUNG[i][1].map(doi)); const w = DUNG[i][0](i == 4 ? phong(may, false) : tinh); w.khung(GIO.value, .016); const c = new T.PerspectiveCamera(42, 1, .1, 400); if (!THU) { await may.compileAsync(w.sc, c).catch(() => { }); await ranh(i); hamNong(w, c); } o.w = w; return w; })(); }
