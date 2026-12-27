@@ -1,6 +1,6 @@
 Copyright © Clair. All rights reserved.
 
-The ARTOS portfolio page ("the Site") — including its source code, text, lore,
+The Artos lobby page ("the Site") — including its source code, text, lore,
 artwork, characters, sounds, and all other content — is the original work
 of Clair and is protected by copyright law.
 
@@ -20,4 +20,4 @@ No rights are granted by the mere fact that this repository is public.
 For any other use, you must obtain Clair's prior written permission.
 
 The fonts in the font/ folder are not covered by this notice. They belong to
-their authors and are used under the SIL Open Font License (see font/OFL.txt).
+their authors and are used under the SIL Open Font License (see font/*-OFL.txt).
