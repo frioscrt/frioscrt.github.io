@@ -76,10 +76,10 @@ function dan() {
 function khoVk(phongAnh) {
   const sc = new T.Scene(), S = '#0a101c'; sc.add(troi('#16233c', '#04060d', .7, '#22324f')); sc.environment = phongAnh; sc.environmentIntensity = 1.1; const L = [], r = ngau(6); for (let i = 0; i < 70; i++) L.push([(i / 69 - .5) * 120, -60 - r() * 10, 2 + r() * 2, 3 + r() * 11, 2]); sc.add(nha(L, { suong: S, day: .012, do_: .22, vien: '#6f9cff' }));
   const d1 = new T.DirectionalLight('#dfe8ff', 3.2); d1.position.set(-4, 9, 6); const d2 = new T.DirectionalLight('#6f9cff', 3); d2.position.set(6, 4, -9); sc.add(d1, d2);
-  const D = [[xich, 0, -1.5, -18.5, 1.75, 0], [o, 4.0, -2.4, -23.5, 2.5, -.3], [quat, -4.4, -1.2, -25, 2.6, .3], [can, 9.6, -3, -34, 3.6, -.4], [gay, -11, -2.4, -31, 3, .4]], MON = [];
+  const D = [[xich, 0, -1.5, -18.5, 1.75, 0], [o, 3.1, -1.9, -23.5, 2.25, .1], [quat, -4.4, -1.2, -25, 2.6, .3], [can, 9.6, -3, -34, 3.6, -.4], [gay, -11, -2.4, -31, 3, .4]], MON = [];
   for (const [vk, x, y, z, s, ry] of D) { const K = { the: new T.Group(), fx: null, cot: null, nom: null }; let m; try { m = vk.dung(K); } catch (e) { console.warn('vũ khí', vk.id, e); continue; } const g = new T.Group(); g.add(m.g); m.g.traverse(q => { q.castShadow = q.receiveShadow = false; }); g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = ry; sc.add(g); MON.push({ m, g, ry, x }); const q = quang(vk.mau, 7, .4); q.position.set(x, y + 1.6 * s, z - 2); sc.add(q); const v = new T.Mesh(new T.TorusGeometry(1.76, .02, 6, 64).rotateX(PI / 2), new T.MeshBasicMaterial({ color: X(vk.mau).multiplyScalar(1.8) })); v.position.set(x, Y0 + .05, z); sc.add(v); }
   sc.add(buiSang(160, [30, 14, 24], [0, 1, -20], '#bcd0ff', .045)); sc.add(mua(600, { mo: .2 })); const nuoc = new Nuoc(sc, { sau: '#060a13', suong: S, day: .013, gon: .03, mua: .7 });
-  return { sc, nuoc, MON, cam: [0, .3, -8.5], nhin: [0, .1, -20], khung(t) { for (const { m, g, ry, x } of MON) { m.nghi?.(t, 0, 1); g.rotation.y = ry + (x ? t * .25 : Math.sin(t * .3) * .5); } } };
+  return { sc, nuoc, MON, cam: [0, .3, -8.5], nhin: [0, .1, -20], khung(t) { for (const { m, g, ry, x } of MON) { m.nghi?.(t, 0, 1); g.rotation.y = ry + (x && m.chinh?.ten != 'Độ mở' ? t * .25 : Math.sin(t * .3) * .5); } } };
 }
 
 /* ===== 6. Thế giới của các Core: bay trên thành phố, hai Core rượt nhau ===== */
