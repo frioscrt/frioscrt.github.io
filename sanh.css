@@ -79,4 +79,5 @@ header button:hover{color:#fff}
   header div{gap:20px}
 }
 @media (max-height:560px) and (min-aspect-ratio:9/10){#ten{font-size:40px}#mo{font-size:15px;margin-top:8px}.nut{margin-top:12px}#chu{bottom:26px;width:44vw}#meo{display:none}#phim{margin-top:6px}#phim button{font-size:18px;min-height:36px}#ke-phim{display:none}}
+@media (max-width:900px) and (min-aspect-ratio:9/10){#chu{width:36vw;bottom:36px}#ten{font-size:36px}#mo{font-size:15px;margin-top:10px}.nut{gap:8px 18px;margin-top:16px}#meo{display:none}#phim button{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}

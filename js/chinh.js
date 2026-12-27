@@ -16,7 +16,7 @@ const MUCS = [{ d: .62, g: 0 }, { d: .85, g: .26 }, { d: 1.15, g: .38 }, { d: 1.
 function co() {
   W = innerWidth; H = innerHeight; const M = MUCS[MUC.v]; may.setPixelRatio(Math.min(devicePixelRatio || 1, M.d)); may.setSize(W, H, false); const doc = W / H < .9; S.doc = doc; S.xa = doc ? Math.max(17, 9.7 / (.768 * W / H)) : Math.max(15.6, 11.4 / (.768 * W / H * .8)); S.lech = doc ? [0, H * .145] : [-W * .185, H * .012]; cam.aspect = W / H;
 }
-function haMuc() { if (MUC.v > 0) { MUC.v--; co(); try { localStorage.setItem('sanh-muc', MUC.v); } catch { } } }
+function haMuc() { if (MUC.v > 0) { MUC.v--; co(); try { localStorage.setItem('sanh-muc-2', MUC.v); } catch { } } }
 
 /* ---------- thế giới ---------- */
 async function dungTG(i) { if (TG[i]) return TG[i].hua; const o = TG[i] = {}; return o.hua = (async () => { await Promise.all(DUNG[i][1].map(doi)); const w = DUNG[i][0](i == 4 ? phong(may, false) : tinh); w.khung(GIO.value, .016); const c = new T.PerspectiveCamera(42, 1, .1, 400); if (!THU) await may.compileAsync(w.sc, c).catch(() => { }); o.w = w; return w; })(); }
@@ -74,7 +74,7 @@ function ve(z, w) {
 
 /* ---------- vòng lặp, tự hạ mức khi máy đuối ---------- */
 let tr = 0, G_ = [], nghi = 0;
-function lap(now) { requestAnimationFrame(lap); if (document.hidden) { tr = now; return; } const ms = now - tr; tr = now; if (ms > 0 && ms < 400 && nghi++ > 40) { G_.push(ms); if (G_.length >= 50) { const m = [...G_].sort((a, b) => a - b)[25]; G_ = []; nghi = 0; if (m > 31) haMuc(); } } if (S.vaoCanh < 1) S.vaoCanh = Math.min(1, S.vaoCanh + Math.min(ms, 50) / 2600); khung(Math.min(ms, 60) / 1000); }
+function lap(now) { requestAnimationFrame(lap); if (document.hidden) { tr = now; return; } const ms = now - tr; tr = now; if (ms > 0 && ms < 400 && nghi++ > 40) { G_.push(ms); if (G_.length >= 50) { const m = [...G_].sort((a, b) => a - b)[25]; G_ = []; nghi = 0; if (m > 40) haMuc(); } } if (S.vaoCanh < 1) S.vaoCanh = Math.min(1, S.vaoCanh + Math.min(ms, 50) / 2600); khung(Math.min(ms, 60) / 1000); }
 
 /* ---------- tay người ---------- */
 function gan() {
@@ -96,7 +96,7 @@ function gan() {
 const tai = (k, s) => { $('#tai i').style.transform = `scaleX(${k})`; if (s) $('#tai span').textContent = s; };
 async function dau() {
   may = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); may.autoClear = false; may.info.autoReset = false; may.toneMapping = T.ACESFilmicToneMapping; may.toneMappingExposure = 1.12; cam = new T.PerspectiveCamera(42, 1, .08, 600);
-  let m = (navigator.hardwareConcurrency || 4) >= 8 ? 3 : 2; try { const l = localStorage.getItem('sanh-muc'); if (l != null) m = +l; } catch { } MUC.v = kep(m, 0, 3); const i0 = Math.max(0, DS.findIndex(d => '#' + d.ma == location.hash));
+  let m = (navigator.hardwareConcurrency || 4) >= 8 ? 3 : 2; try { const l = localStorage.getItem('sanh-muc-2'); if (l != null) m = +l; } catch { } MUC.v = kep(m, 0, 3); const i0 = Math.max(0, DS.findIndex(d => '#' + d.ma == location.hash));
   tai(.15, 'Đang rèn ổ khoá'); await Promise.all([document.fonts.load('italic 600 40px Literata', 'Thế giới của các Core ổ'), doi('nhieu'), doi('trang')]); tai(.4); await new Promise(r => setTimeout(r, 20)); cua = new Cua(may, DS.map(d => d.ten), 'Literata'); tai(.65, 'Đang nhìn qua lỗ khoá'); S.i = S.goc = S.dich = i0; chu(i0); co(); if (!THU) await may.compileAsync(cua.sc, cam).catch(() => { }); await chonXem(i0); tai(1); gan(); S.vaoCanh = tinh || THU ? 1 : 0; che_do('cua');
   window.SANH = { S, khung, may, TG, buoc, moKhoa, quayLai, toi, MUC, co, cua, cam }; if (THU) { S.goc = S.dich; khung(.016); R.dataset.xong = 1; return; } requestAnimationFrame(x => { tr = x; lap(x); }); setTimeout(() => R.classList.add('san'), 60);
   for (let j = 1; j < N; j++) { await new Promise(r => setTimeout(r, 900)); while (S.tt == 'bay') await new Promise(r => setTimeout(r, 300)); await dungTG((i0 + (j & 1 ? (j + 1) / 2 : N - j / 2)) % N); }
