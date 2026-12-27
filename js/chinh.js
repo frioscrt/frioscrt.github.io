@@ -19,7 +19,11 @@ function co() {
 function haMuc() { if (MUC.v > 0) { MUC.v--; co(); try { localStorage.setItem('sanh-muc-2', MUC.v); } catch { } } }
 
 /* ---------- thế giới ---------- */
-async function dungTG(i) { if (TG[i]) return TG[i].hua; const o = TG[i] = {}; return o.hua = (async () => { await Promise.all(DUNG[i][1].map(doi)); const w = DUNG[i][0](i == 4 ? phong(may, false) : tinh); w.khung(GIO.value, .016); const c = new T.PerspectiveCamera(42, 1, .1, 400); if (!THU) await may.compileAsync(w.sc, c).catch(() => { }); o.w = w; return w; })(); }
+/** vẽ thử một điểm ảnh, cả bản soi nước, để ảnh và shader nằm sẵn trong card; lúc bay vào không bị khựng */
+function hamNong(w, c) { c.position.z = -8; c.updateMatrixWorld(); w.nuoc?.soi(may, c, 8, 8); may.setRenderTarget(null); may.setScissor(0, 0, 1, 1); may.setScissorTest(true); may.render(w.sc, c); may.setScissorTest(false); }
+/** đợi lúc đang đứng yên ở ổ khoá; không đợi nếu đây chính là cửa người ta đang chờ */
+const ranh = async i => { while (i != S.i && S.tt != 'cho' && S.tt != 'cua' && xemW()) await new Promise(r => setTimeout(r, 200)); };
+async function dungTG(i) { if (TG[i]) return TG[i].hua; const o = TG[i] = {}; return o.hua = (async () => { await Promise.all(DUNG[i][1].map(doi)); const w = DUNG[i][0](i == 4 ? phong(may, false) : tinh); w.khung(GIO.value, .016); const c = new T.PerspectiveCamera(42, 1, .1, 400); if (!THU) { await may.compileAsync(w.sc, c).catch(() => { }); await ranh(i); hamNong(w, c); } o.w = w; return w; })(); }
 let doiCua = 0;
 async function chonXem(i) { const v = ++doiCua; S.dang = i; await Promise.all([dungTG(i), new Promise(r => setTimeout(r, S.xem < 0 || THU ? 0 : 230))]); if (v != doiCua) return; TG[S.xem]?.w.bat?.(0); S.xem = i; TG[i].w.bat?.(1); }
 const xemW = () => TG[S.xem]?.w;
@@ -30,7 +34,7 @@ function chu(i) {
   document.querySelectorAll('#moi li').forEach((l, j) => l.classList.toggle('day', j == i)); try { history.replaceState(null, '', '#' + d.ma); } catch { }
 }
 const vong = x => ((x % N) + N) % N;
-function sang(dich) { S.dich = dich; const i = vong(Math.round(dich)); if (i != S.i) { S.i = i; chu(i); } clearTimeout(sang.h); sang.h = setTimeout(() => { if (S.dang != S.i && !S.keo) chonXem(S.i); }, THU ? 0 : 140); }
+function sang(dich) { S.dich = dich; S.dong = GIO.value; const i = vong(Math.round(dich)); if (i != S.i) { S.i = i; chu(i); } clearTimeout(sang.h); sang.h = setTimeout(() => { if (S.dang != S.i && !S.keo) chonXem(S.i); }, THU ? 0 : 140); }
 const buoc = k => { if (S.tt != 'cua') return; $('#meo').classList.add('mat'); sang(Math.round(S.dich) + k); };
 const toi = i => { let d = i - vong(Math.round(S.dich)); if (d > N / 2) d -= N; if (d < -N / 2) d += N; sang(Math.round(S.dich) + d); };
 
@@ -50,7 +54,7 @@ function khung(dt) {
   // sương trong lỗ khoá
   const sapDoi = !w || S.dang != S.xem; S.che += ((sapDoi ? 1 : 0) - S.che) * (1 - Math.exp(-dt * (sapDoi ? 16 : 5))); if (S.che < .004) S.che = 0; cua.uS.k.value = S.che; cua.nhuom(mauW.set(DS[S.i].mau), 1 - Math.exp(-dt * 7));
   // tiến độ
-  const u = t - S.t0; if (S.tt == 'bay') { S.mo = kep(u / T_MO); if (!w && u > T_BAY0) S.t0 += dt; S.bay = kep((t - S.t0 - T_BAY0) / T_BAY); if (S.nhay && w) S.mo = S.bay = 1; if (S.bay >= 1) { S.nhay = 0; che_do('trong'); if (S.phim_) $('#vao2').focus({ preventScroll: true }); } } else if (S.tt == 've') { S.bay = tinh ? 0 : 1 - kep(u / T_VE); S.mo = kep(S.bay * 1.6); if (S.bay <= 0) che_do('cua'); }
+  const u = t - S.t0; if (S.tt == 'bay') { S.mo = kep(u / T_MO); const san_ = w && S.xem == S.i; if (!san_ && u > T_BAY0) S.t0 += dt; S.bay = kep((t - S.t0 - T_BAY0) / T_BAY); if (S.nhay && san_) S.mo = S.bay = 1; if (S.bay >= 1) { S.nhay = 0; che_do('trong'); if (S.phim_) $('#vao2').focus({ preventScroll: true }); } } else if (S.tt == 've') { S.bay = tinh ? 0 : 1 - kep(u / T_VE); S.mo = kep(S.bay * 1.6); if (S.bay <= 0) che_do('cua'); }
   S.ch[0] += (S.chuot[0] - S.ch[0]) * (1 - Math.exp(-dt * 3)); S.ch[1] += (S.chuot[1] - S.ch[1]) * (1 - Math.exp(-dt * 3));
   // máy quay
   const [mx, my] = S.ch, b = S.bay, k = b < .5 ? 4 * b * b * b : 1 - (-2 * b + 2) ** 3 / 2, C = w?.cam || [0, 0, -8], L = w?.nhin || [0, 0, -20], d = tinh ? 0 : 1, vao_ = S.vaoCanh ?? 1, e = 1 - em(vao_);
@@ -99,6 +103,6 @@ async function dau() {
   let m = (navigator.hardwareConcurrency || 4) >= 8 ? 3 : 2; try { const l = localStorage.getItem('sanh-muc-2'); if (l != null) m = +l; } catch { } MUC.v = kep(m, 0, 3); const i0 = Math.max(0, DS.findIndex(d => '#' + d.ma == location.hash));
   tai(.15, 'Đang rèn ổ khoá'); await Promise.all([document.fonts.load('italic 600 40px Literata', 'Thế giới của các Core ổ'), doi('nhieu'), doi('trang')]); tai(.4); await new Promise(r => setTimeout(r, 20)); cua = new Cua(may, DS.map(d => d.ten), 'Literata'); tai(.65, 'Đang nhìn qua lỗ khoá'); S.i = S.goc = S.dich = i0; chu(i0); co(); if (!THU) await may.compileAsync(cua.sc, cam).catch(() => { }); await chonXem(i0); tai(1); gan(); S.vaoCanh = tinh || THU ? 1 : 0; che_do('cua');
   window.SANH = { S, khung, may, TG, buoc, moKhoa, quayLai, toi, MUC, co, cua, cam }; if (THU) { S.goc = S.dich; khung(.016); R.dataset.xong = 1; return; } requestAnimationFrame(x => { tr = x; lap(x); }); setTimeout(() => R.classList.add('san'), 60);
-  for (let j = 1; j < N; j++) { await new Promise(r => setTimeout(r, 900)); while (S.tt == 'bay') await new Promise(r => setTimeout(r, 300)); await dungTG((i0 + (j & 1 ? (j + 1) / 2 : N - j / 2)) % N); }
+  for (let j = 1; j < N; j++) { await new Promise(r => setTimeout(r, 900)); while (S.tt != 'cua' || S.keo || GIO.value - (S.dong || 0) < 1.2) await new Promise(r => setTimeout(r, 200)); await dungTG((i0 + (j & 1 ? (j + 1) / 2 : N - j / 2)) % N); }
 }
 dau().catch(e => { console.error(e); R.classList.add('khong3d'); $('#moi').classList.add('hien'); });
